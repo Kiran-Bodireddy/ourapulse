@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="en" class="dark" data-theme="dark" data-mood="idle">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oura Pulse</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* =========================================================================
+       FULL-UI BINARY MOOD-REACTIVE COLOR SYSTEM (DARK & LIGHT THEMES)
+       ========================================================================= */
+    :root,
+    [data-theme="dark"][data-mood="idle"] {
+      --bg-canvas: #050507;
+      --header-bg: rgba(5, 5, 7, 0.56);
+      --glass-bg: rgba(13, 14, 20, 0.72);
+      --glass-bg-drawer: rgba(10, 11, 16, 0.94);
+      --dock-bg: rgba(14, 16, 22, 0.82);
+      --surface-subtle: rgba(255, 255, 255, 0.028);
+      --surface-hover: rgba(255, 255, 255, 0.07);
+      --border-hairline: rgba(148, 163, 184, 0.13);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --specular-top: rgba(148, 163, 184, 0.30);
+      --text-primary: #F4F5F8;
+      --text-secondary: #9CA3B5;
+      --text-muted: #687084;
+      --accent: #818CF8;
+      --accent-soft: rgba(129, 140, 248, 0.16);
+      --accent-glow: rgba(129, 140, 248, 0.32);
+      --cta-bg: #F4F5F8;
+      --cta-bg-hover: #FFFFFF;
+      --cta-text: #050507;
+      --cta-shadow: 0 8px 24px -6px rgba(129, 140, 248, 0.22);
+      --vignette-edge: rgba(5, 5, 7, 0.74);
+      --card-shadow: 0 28px 64px -20px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.025) inset;
+      --dock-shadow: 0 12px 32px rgba(0, 0, 0, 0.52);
+    }
+
+    [data-theme="dark"][data-mood="positive"] {
+      --bg-canvas: #040B09;
+      --header-bg: rgba(4, 11, 9, 0.58);
+      --glass-bg: rgba(7, 20, 16, 0.72);
+      --glass-bg-drawer: rgba(6, 15, 12, 0.94);
+      --dock-bg: rgba(8, 22, 17, 0.84);
+      --surface-subtle: rgba(52, 211, 153, 0.04);
+      --surface-hover: rgba(52, 211, 153, 0.09);
+      --border-hairline: rgba(52, 211, 153, 0.18);
+      --border-strong: rgba(52, 211, 153, 0.36);
+      --specular-top: rgba(52, 211, 153, 0.48);
+      --accent: #34D399;
+      --accent-soft: rgba(16, 185, 129, 0.18);
+      --accent-glow: rgba(16, 185, 129, 0.42);
+      --cta-bg: #10B981;
+      --cta-bg-hover: #34D399;
+      --cta-text: #02140E;
+      --cta-shadow: 0 10px 28px -6px rgba(16, 185, 129, 0.50);
+      --vignette-edge: rgba(3, 9, 7, 0.74);
+      --card-shadow: 0 28px 64px -18px rgba(0, 0, 0, 0.85), 0 0 40px -16px rgba(16, 185, 129, 0.18);
+    }
+
+    [data-theme="dark"][data-mood="negative"] {
+      --bg-canvas: #0C0507;
+      --header-bg: rgba(12, 5, 7, 0.58);
+      --glass-bg: rgba(22, 10, 13, 0.74);
+      --glass-bg-drawer: rgba(16, 8, 10, 0.94);
+      --dock-bg: rgba(24, 11, 15, 0.84);
+      --surface-subtle: rgba(244, 63, 94, 0.045);
+      --surface-hover: rgba(244, 63, 94, 0.10);
+      --border-hairline: rgba(244, 63, 94, 0.20);
+      --border-strong: rgba(251, 113, 133, 0.38);
+      --specular-top: rgba(244, 63, 94, 0.50);
+      --accent: #FB7185;
+      --accent-soft: rgba(244, 63, 94, 0.18);
+      --accent-glow: rgba(244, 63, 94, 0.44);
+      --cta-bg: #F43F5E;
+      --cta-bg-hover: #FB7185;
+      --cta-text: #190408;
+      --cta-shadow: 0 10px 28px -6px rgba(244, 63, 94, 0.50);
+      --vignette-edge: rgba(10, 4, 6, 0.76);
+      --card-shadow: 0 28px 64px -18px rgba(0, 0, 0, 0.85), 0 0 42px -16px rgba(244, 63, 94, 0.20);
+    }
+
+    /* LIGHT MODE VARIANTS */
+    [data-theme="light"][data-mood="idle"] {
+      --bg-canvas: #F7F7F8;
+      --header-bg: rgba(247, 247, 248, 0.74);
+      --glass-bg: rgba(255, 255, 255, 0.80);
+      --glass-bg-drawer: rgba(252, 252, 253, 0.96);
+      --dock-bg: rgba(255, 255, 255, 0.88);
+      --surface-subtle: rgba(15, 23, 42, 0.028);
+      --surface-hover: rgba(15, 23, 42, 0.06);
+      --border-hairline: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --specular-top: rgba(99, 102, 241, 0.26);
+      --text-primary: #111318;
+      --text-secondary: #4B5263;
+      --text-muted: #737B8E;
+      --accent: #4F46E5;
+      --accent-soft: rgba(79, 70, 229, 0.11);
+      --accent-glow: rgba(79, 70, 229, 0.24);
+      --cta-bg: #111318;
+      --cta-bg-hover: #000000;
+      --cta-text: #F7F7F8;
+      --cta-shadow: 0 8px 22px -6px rgba(15, 23, 42, 0.22);
+      --vignette-edge: rgba(232, 234, 240, 0.62);
+      --card-shadow: 0 24px 50px -18px rgba(15, 23, 42, 0.09), 0 0 0 1px rgba(255, 255, 255, 0.65) inset;
+      --dock-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    [data-theme="light"][data-mood="positive"] {
+      --bg-canvas: #F2FBF7;
+      --header-bg: rgba(242, 251, 247, 0.74);
+      --glass-bg: rgba(255, 255, 255, 0.82);
+      --glass-bg-drawer: rgba(248, 253, 250, 0.96);
+      --dock-bg: rgba(255, 255, 255, 0.90);
+      --surface-subtle: rgba(5, 150, 105, 0.04);
+      --surface-hover: rgba(5, 150, 105, 0.08);
+      --border-hairline: rgba(5, 150, 105, 0.18);
+      --border-strong: rgba(5, 150, 105, 0.34);
+      --specular-top: rgba(5, 150, 105, 0.45);
+      --text-primary: #0B1F18;
+      --text-secondary: #35574B;
+      --text-muted: #5C7C70;
+      --accent: #059669;
+      --accent-soft: rgba(5, 150, 105, 0.12);
+      --accent-glow: rgba(5, 150, 105, 0.28);
+      --cta-bg: #059669;
+      --cta-bg-hover: #047857;
+      --cta-text: #FFFFFF;
+      --cta-shadow: 0 10px 24px -6px rgba(5, 150, 105, 0.36);
+      --vignette-edge: rgba(209, 242, 229, 0.52);
+      --card-shadow: 0 24px 52px -18px rgba(5, 150, 105, 0.14), 0 0 0 1px rgba(255, 255, 255, 0.75) inset;
+      --dock-shadow: 0 10px 28px rgba(5, 150, 105, 0.10);
+    }
+
+    [data-theme="light"][data-mood="negative"] {
+      --bg-canvas: #FDF2F4;
+      --header-bg: rgba(253, 242, 244, 0.74);
+      --glass-bg: rgba(255, 255, 255, 0.82);
+      --glass-bg-drawer: rgba(254, 249, 250, 0.96);
+      --dock-bg: rgba(255, 255, 255, 0.90);
+      --surface-subtle: rgba(190, 18, 60, 0.04);
+      --surface-hover: rgba(190, 18, 60, 0.08);
+      --border-hairline: rgba(190, 18, 60, 0.18);
+      --border-strong: rgba(190, 18, 60, 0.34);
+      --specular-top: rgba(225, 29, 72, 0.45);
+      --text-primary: #240B11;
+      --text-secondary: #633B44;
+      --text-muted: #8A616A;
+      --accent: #BE123C;
+      --accent-soft: rgba(225, 29, 72, 0.12);
+      --accent-glow: rgba(225, 29, 72, 0.28);
+      --cta-bg: #BE123C;
+      --cta-bg-hover: #9F1239;
+      --cta-text: #FFFFFF;
+      --cta-shadow: 0 10px 24px -6px rgba(190, 18, 60, 0.34);
+      --vignette-edge: rgba(249, 214, 222, 0.52);
+      --card-shadow: 0 24px 52px -18px rgba(190, 18, 60, 0.14), 0 0 0 1px rgba(255, 255, 255, 0.75) inset;
+      --dock-shadow: 0 10px 28px rgba(190, 18, 60, 0.10);
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color 700ms cubic-bezier(0.22, 1, 0.36, 1),
+                  color 500ms ease;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Full-Viewport Abstract Mood Canvas */
+    #moodCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+      display: block;
+    }
+
+    /* Subtle Editorial SVG Film-Grain Overlay */
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 180px 180px;
+    }
+    html.dark .grain-overlay {
+      opacity: 0.045;
+    }
+
+    /* Atmospheric Vignette for Editorial Contrast Depth */
+    .vignette-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 42%, transparent 36%, var(--vignette-edge) 100%);
+      transition: background 700ms ease;
+    }
+
+    /* Frosted-Glass Tactile Surface Card */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      border: 1px solid var(--border-hairline);
+      border-top-color: var(--specular-top);
+      box-shadow: var(--card-shadow);
+      transition: background-color 700ms ease,
+                  border-color 700ms ease,
+                  border-top-color 700ms ease,
+                  box-shadow 700ms ease,
+                  transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .glass-card-interactive:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+
+    .header-bar {
+      background-color: var(--header-bg);
+      border-bottom: 1px solid var(--border-hairline);
+      transition: background-color 700ms ease, border-color 700ms ease;
+    }
+
+    .dock-pill {
+      background-color: var(--dock-bg);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--dock-shadow);
+      color: var(--text-primary);
+      transition: background-color 700ms ease,
+                  border-color 500ms ease,
+                  box-shadow 500ms ease,
+                  transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .dock-pill:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .drawer-surface {
+      background-color: var(--glass-bg-drawer);
+      border-left: 1px solid var(--border-hairline);
+      transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 700ms ease,
+                  border-color 700ms ease;
+    }
+
+    .cta-primary {
+      background-color: var(--cta-bg);
+      color: var(--cta-text);
+      box-shadow: var(--cta-shadow);
+      transition: background-color 500ms ease,
+                  color 400ms ease,
+                  box-shadow 500ms ease,
+                  transform 200ms ease;
+    }
+    .cta-primary:hover:not(:disabled) {
+      background-color: var(--cta-bg-hover);
+      transform: translateY(-1px);
+    }
+    .cta-primary:disabled {
+      opacity: 0.78;
+      cursor: wait;
+    }
+
+    /* Kinetic SVG Mood Sculptures */
+    @keyframes haloExpand {
+      0%, 100% { transform: scale(0.9); opacity: 0.35; }
+      50% { transform: scale(1.08); opacity: 0.92; }
+    }
+    @keyframes orbitSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes orbitRev {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes diagSignal {
+      0%, 100% { transform: scaleY(0.32); opacity: 0.45; }
+      45% { transform: scaleY(1); opacity: 1; }
+      75% { transform: scaleY(0.55); opacity: 0.75; }
+    }
+    @keyframes springReveal {
+      0% { opacity: 0; transform: translateY(18px) scale(0.985); }
+      65% { opacity: 1; transform: translateY(-2px) scale(1.003); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes negPulse {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-3.5px); }
+      40% { transform: translateX(3px); }
+      60% { transform: translateX(-1.5px); }
+      80% { transform: translateX(1px); }
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .anim-halo {
+      transform-origin: 40px 40px;
+      animation: haloExpand 3.6s ease-in-out infinite;
+    }
+    .anim-orbit {
+      transform-origin: 40px 40px;
+      animation: orbitSlow 14s linear infinite;
+    }
+    .anim-orbit-rev {
+      transform-origin: 40px 40px;
+      animation: orbitRev 9s linear infinite;
+    }
+    .anim-diag-bar {
+      transform-origin: center;
+      animation: diagSignal 1.35s ease-in-out infinite;
+    }
+    .animate-spring {
+      animation: springReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .animate-neg-pulse {
+      animation: negPulse 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+    .animate-spin-fast {
+      animation: spin 0.75s linear infinite;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.24);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col relative overflow-x-hidden selection:bg-[var(--accent-soft)]">
+
+  <!-- Full-Viewport Abstract Mood-Reactive Canvas -->
+  <canvas id="moodCanvas" aria-hidden="true"></canvas>
+  <div class="grain-overlay" aria-hidden="true"></div>
+  <div class="vignette-overlay" aria-hidden="true"></div>
+
+  <!-- Minimal Top Navigation Bar -->
+  <header class="header-bar sticky top-0 z-30 w-full backdrop-blur-xl">
+    <div class="max-w-[680px] mx-auto px-5 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="text-[var(--text-primary)] transition-colors duration-500">
+          <circle cx="12" cy="13" r="7.5" stroke="currentColor" stroke-width="1.8" />
+          <line x1="8.5" y1="3" x2="15.5" y2="3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span class="text-[15px] font-semibold tracking-tight text-[var(--text-primary)] transition-colors duration-500">
+          Oura Pulse
+        </span>
+      </div>
+
+      <!-- Tactile Light / Dark Theme Toggle -->
+      <button
+        id="themeToggleBtn"
+        type="button"
+        aria-label="Toggle light and dark theme"
+        class="w-9 h-9 rounded-full flex items-center justify-center border border-[var(--border-hairline)] bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] hover:border-[var(--border-strong)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all duration-300"
+      >
+        <svg id="sunIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2"></path>
+          <path d="M12 20v2"></path>
+          <path d="m4.93 4.93 1.41 1.41"></path>
+          <path d="m17.66 17.66 1.41 1.41"></path>
+          <path d="M2 12h2"></path>
+          <path d="M20 12h2"></path>
+          <path d="m6.34 17.66-1.41 1.41"></path>
+          <path d="m19.07 4.93-1.41 1.41"></path>
+        </svg>
+        <svg id="moonIcon" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Centered Workspace (max-width 680px) -->
+  <main class="relative z-10 flex-1 w-full max-w-[680px] mx-auto px-5 py-12 pb-28 flex flex-col justify-center">
+
+    <!-- Editorial Subtitle Above Input Box -->
+    <div class="mb-6 text-center px-2">
+      <p class="font-serif text-[28px] sm:text-[34px] leading-snug tracking-tight">
+        <span class="text-[var(--text-muted)] transition-colors duration-500">Oura senses the body.</span>
+        <span class="text-[var(--text-primary)] ml-1.5 transition-colors duration-500">Pulse senses the verdict.</span>
+      </p>
+    </div>
+
+    <!-- Frosted-Glass Review Input Card -->
+    <section id="inputCard" class="glass-card rounded-2xl overflow-hidden mb-5">
+      <div class="p-5 sm:p-6">
+        <label for="reviewInput" class="sr-only">Oura Ring Review</label>
+        <textarea
+          id="reviewInput"
+          rows="3"
+          class="w-full bg-transparent text-[15px] sm:text-base text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none resize-none leading-relaxed transition-colors duration-500 max-h-60 overflow-y-auto"
+          placeholder="Paste an Oura Ring review to sense its polarity..."
+        ></textarea>
+      </div>
+
+      <!-- Action Row -->
+      <div class="px-5 sm:px-6 py-3.5 border-t border-[var(--border-hairline)] bg-[var(--surface-subtle)] flex items-center justify-between gap-3 transition-colors duration-700">
+        <div class="flex items-center gap-3 font-mono tabular-nums text-[11px] text-[var(--text-muted)]">
+          <span id="wordCount">0 words</span>
+          <span class="w-1 h-1 rounded-full bg-[var(--border-strong)]"></span>
+          <span id="charCount">0 chars</span>
+        </div>
+
+        <div class="flex items-center gap-2.5 shrink-0">
+          <!-- Quiet Reset Button (Visible once a verdict is active) -->
+          <button
+            id="resetBtn"
+            type="button"
+            class="hidden px-3.5 py-2 rounded-xl text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] border border-transparent hover:border-[var(--border-hairline)] transition-all duration-200"
+          >
+            Reset
+          </button>
+
+          <button
+            id="analyzeBtn"
+            type="button"
+            class="cta-primary inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold tracking-wide shrink-0"
+          >
+            <svg id="analyzeSpinner" class="hidden animate-spin-fast" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+            </svg>
+            <span id="analyzeBtnText">Analyze</span>
+            <svg id="analyzeArrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Validation Message -->
+    <div id="emptyNotice" class="hidden mb-5 px-4 py-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--glass-bg)] backdrop-blur-md text-xs text-[var(--text-secondary)]">
+      Enter an Oura Ring review above to analyze its sentiment.
+    </div>
+
+    <!-- Frosted-Glass Primary Verdict Card (Binary: Positive or Negative) -->
+    <section id="verdictCard" class="glass-card rounded-2xl relative overflow-hidden hidden">
+      <div class="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+
+        <!-- Left: Active Model Trigger, Editorial Verdict, Confidence & 2-Class Bar -->
+        <div class="flex-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-2.5 mb-2">
+            <button
+              id="verdictModelBtn"
+              type="button"
+              class="text-[11px] font-semibold uppercase tracking-[0.09em] text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline-offset-4 hover:underline transition-colors"
+              title="Open Model Analytics"
+            >
+              Bag of Words + NB
+            </button>
+            <span class="w-1 h-1 rounded-full bg-[var(--border-strong)]"></span>
+            <span id="verdictMoodDescriptor" class="text-[11px] font-medium tracking-wide text-[var(--accent)]">
+              Harmonic Resonance
+            </span>
+          </div>
+
+          <div class="flex items-baseline gap-4 mb-5">
+            <div id="verdictWord" class="font-serif text-[52px] sm:text-[62px] leading-[0.95] tracking-tight text-[var(--accent)]">
+              Positive
+            </div>
+            <span id="confidencePercent" class="font-mono tabular-nums text-lg sm:text-xl font-semibold text-[var(--text-primary)]">
+              0.0%
+            </span>
+          </div>
+
+          <!-- Clean 2-Class Probability Distribution Bar (Positive vs Negative) -->
+          <div>
+            <div class="flex items-center justify-between text-[11px] font-mono tabular-nums text-[var(--text-muted)] mb-2">
+              <span>Positive <strong id="probPosText" class="text-emerald-600 dark:text-emerald-400 font-semibold ml-1">0.0%</strong></span>
+              <span>Negative <strong id="probNegText" class="text-rose-600 dark:text-rose-400 font-semibold ml-1">0.0%</strong></span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-[var(--surface-hover)] overflow-hidden flex gap-0.5">
+              <div id="probPosSeg" class="h-full bg-emerald-500/90 dark:bg-emerald-400/90 transition-all duration-700 ease-out" style="width: 50%;"></div>
+              <div id="probNegSeg" class="h-full bg-rose-500/90 dark:bg-rose-400/90 transition-all duration-700 ease-out" style="width: 50%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Bespoke Animated Geometric SVG Mood Sculpture -->
+        <div class="flex items-center justify-center sm:pl-6 sm:border-l border-[var(--border-hairline)] shrink-0">
+          <div id="moodSculpture" class="w-24 h-24 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-hairline)] flex items-center justify-center transition-colors duration-500">
+            <!-- Dynamic SVG injected via JS -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom-Left Author Signature (Responsive: sits cleanly above dock on narrow screens, fixed bottom-left on sm+) -->
+  <div class="fixed bottom-20 left-5 sm:bottom-6 sm:left-7 z-30 flex items-center gap-2 select-none">
+    <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)] opacity-70 transition-colors duration-700"></span>
+    <span class="font-mono text-[11px] font-medium tracking-[0.06em] text-[var(--text-muted)] opacity-75 hover:opacity-100 hover:text-[var(--text-primary)] transition-all duration-300">
+      Kiran Bodireddy
+    </span>
+  </div>
+
+  <!-- Bottom-Right Floating Frosted-Glass Dock -->
+  <div class="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-40 flex items-center gap-2.5">
+    <!-- Model Analytics Pill -->
+    <button
+      id="openAnalyticsBtn"
+      type="button"
+      class="dock-pill inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full backdrop-blur-xl text-xs font-semibold"
+    >
+      <span id="apiStatusDot" class="w-2 h-2 rounded-full bg-amber-400/80 transition-all duration-500" title="Checking FastAPI backend..."></span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="text-[var(--text-secondary)]" aria-hidden="true">
+        <line x1="4" y1="21" x2="4" y2="14"></line>
+        <line x1="4" y1="10" x2="4" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="12"></line>
+        <line x1="12" y1="8" x2="12" y2="3"></line>
+        <line x1="20" y1="21" x2="20" y2="16"></line>
+        <line x1="20" y1="12" x2="20" y2="3"></line>
+        <line x1="1" y1="14" x2="7" y2="14"></line>
+        <line x1="9" y1="8" x2="15" y2="8"></line>
+        <line x1="17" y1="16" x2="23" y2="16"></line>
+      </svg>
+      <span>Model Analytics</span>
+    </button>
+
+    <!-- Pipeline Inspector Pill -->
+    <button
+      id="openDrawerBtn"
+      type="button"
+      class="dock-pill inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full backdrop-blur-xl text-xs font-semibold"
+    >
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="text-[var(--text-secondary)]" aria-hidden="true">
+        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+        <polyline points="2 17 12 22 22 17"></polyline>
+        <polyline points="2 12 12 17 22 12"></polyline>
+      </svg>
+      <span>Pipeline Inspector</span>
+      <span id="drawerTokenPill" class="font-mono tabular-nums text-[11px] font-medium px-2 py-0.5 rounded-full bg-[var(--surface-hover)] text-[var(--text-secondary)]">
+        0
+      </span>
+    </button>
+  </div>
+
+  <!-- Slide-Over Backdrop -->
+  <div id="drawerBackdrop" class="fixed inset-0 bg-black/40 dark:bg-black/65 backdrop-blur-sm z-40 hidden opacity-0 transition-opacity duration-250"></div>
+
+  <!-- Frosted-Glass Slide-Over Model Analytics Drawer -->
+  <aside
+    id="analyticsDrawer"
+    aria-label="Model Analytics"
+    class="drawer-surface fixed top-0 right-0 h-full w-full max-w-md backdrop-blur-2xl z-50 transform translate-x-full flex flex-col"
+  >
+    <div class="px-6 h-16 border-b border-[var(--border-hairline)] flex items-center justify-between shrink-0">
+      <div>
+        <h2 class="text-sm font-semibold text-[var(--text-primary)]">Model Analytics</h2>
+        <p class="text-[11px] text-[var(--text-muted)]">Select a classifier to update the verdict</p>
+      </div>
+      <button
+        id="closeAnalyticsBtn"
+        type="button"
+        aria-label="Close Model Analytics"
+        class="w-8 h-8 rounded-full flex items-center justify-center bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--text-secondary)] transition-colors"
+      >
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- 3 Interactive Selectable Model Cards -->
+    <div class="flex-1 overflow-y-auto p-6 space-y-4">
+      <!-- Card 1: Bag of Words + NB -->
+      <button
+        type="button"
+        data-card-model="bow"
+        class="comp-card glass-card glass-card-interactive w-full text-left rounded-2xl p-5"
+      >
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold text-[var(--text-primary)]">Bag of Words + NB</span>
+            <span data-active-pill="bow" class="active-pill px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider">
+              Active
+            </span>
+          </div>
+          <span id="accBowText" class="font-mono tabular-nums text-[11px] text-[var(--text-muted)]">84.62% acc</span>
+        </div>
+        <div class="flex items-baseline justify-between mb-3">
+          <span id="compBowLabel" class="font-serif text-[28px] leading-none text-[var(--text-secondary)]">Idle</span>
+          <span id="compBowPct" class="font-mono tabular-nums text-xs font-medium text-[var(--text-secondary)]">—</span>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-[var(--surface-hover)] overflow-hidden">
+          <div id="compBowBar" class="h-full rounded-full transition-all duration-700 ease-out" style="width: 0%; background-color: var(--accent);"></div>
+        </div>
+      </button>
+
+      <!-- Card 2: TF-IDF + NB -->
+      <button
+        type="button"
+        data-card-model="tfidf"
+        class="comp-card glass-card glass-card-interactive w-full text-left rounded-2xl p-5"
+      >
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold text-[var(--text-primary)]">TF-IDF + NB</span>
+            <span data-active-pill="tfidf" class="active-pill hidden px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider">
+              Active
+            </span>
+          </div>
+          <span id="accTfidfText" class="font-mono tabular-nums text-[11px] text-[var(--text-muted)]">80.77% acc</span>
+        </div>
+        <div class="flex items-baseline justify-between mb-3">
+          <span id="compTfidfLabel" class="font-serif text-[28px] leading-none text-[var(--text-secondary)]">Idle</span>
+          <span id="compTfidfPct" class="font-mono tabular-nums text-xs font-medium text-[var(--text-secondary)]">—</span>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-[var(--surface-hover)] overflow-hidden">
+          <div id="compTfidfBar" class="h-full rounded-full transition-all duration-700 ease-out" style="width: 0%; background-color: var(--accent);"></div>
+        </div>
+      </button>
+
+      <!-- Card 3: Word2Vec + LR -->
+      <button
+        type="button"
+        data-card-model="w2v"
+        class="comp-card glass-card glass-card-interactive w-full text-left rounded-2xl p-5"
+      >
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold text-[var(--text-primary)]">Word2Vec + LR</span>
+            <span data-active-pill="w2v" class="active-pill hidden px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider">
+              Active
+            </span>
+          </div>
+          <span id="accW2vText" class="font-mono tabular-nums text-[11px] text-[var(--text-muted)]">60.90% acc</span>
+        </div>
+        <div class="flex items-baseline justify-between mb-3">
+          <span id="compW2vLabel" class="font-serif text-[28px] leading-none text-[var(--text-secondary)]">Idle</span>
+          <span id="compW2vPct" class="font-mono tabular-nums text-xs font-medium text-[var(--text-secondary)]">—</span>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-[var(--surface-hover)] overflow-hidden">
+          <div id="compW2vBar" class="h-full rounded-full transition-all duration-700 ease-out" style="width: 0%; background-color: var(--accent);"></div>
+        </div>
+      </button>
+    </div>
+
+    <!-- Discreet Backend Endpoint Configuration Footer -->
+    <div class="px-6 py-4 border-t border-[var(--border-hairline)] bg-[var(--surface-subtle)] shrink-0 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+          Backend Endpoint
+        </span>
+        <div class="flex items-center gap-1.5">
+          <span id="drawerStatusDot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+          <span id="drawerStatusText" class="font-mono text-[11px] text-[var(--text-secondary)]">
+            Preview Fallback · API Offline
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <input
+          id="apiUrlInput"
+          type="url"
+          spellcheck="false"
+          class="flex-1 min-w-0 px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] bg-transparent font-mono text-[11px] text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--border-strong)]"
+          placeholder="http://127.0.0.1:8000"
+        />
+        <button
+          id="saveTestApiBtn"
+          type="button"
+          class="px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-hover)] hover:border-[var(--border-strong)] text-[11px] font-semibold text-[var(--text-primary)] transition-colors shrink-0"
+        >
+          Save &amp; Test
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Frosted-Glass Slide-Over Pipeline Inspector Drawer -->
+  <aside
+    id="inspectorDrawer"
+    aria-label="Pipeline Inspector"
+    class="drawer-surface fixed top-0 right-0 h-full w-full max-w-xl backdrop-blur-2xl z-50 transform translate-x-full flex flex-col"
+  >
+    <div class="px-6 h-16 border-b border-[var(--border-hairline)] flex items-center justify-between shrink-0">
+      <div>
+        <h2 class="text-sm font-semibold text-[var(--text-primary)]">Pipeline Inspector</h2>
+        <p class="text-[11px] text-[var(--text-muted)]">Real-time NLP normalization, syntactic tags, and vector telemetry</p>
+      </div>
+      <button
+        id="closeDrawerBtn"
+        type="button"
+        aria-label="Close Pipeline Inspector"
+        class="w-8 h-8 rounded-full flex items-center justify-center bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--text-secondary)] transition-colors"
+      >
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Pipeline Telemetry Sections -->
+    <div class="flex-1 overflow-y-auto p-6 space-y-5">
+
+      <!-- 1. Cleaned Text -->
+      <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-4">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">
+          1. Cleaned Text
+        </span>
+        <p id="prepCleaned" class="text-[13px] text-[var(--text-primary)] leading-relaxed break-words">
+          Awaiting review input...
+        </p>
+      </div>
+
+      <!-- 2. Filtered Tokens -->
+      <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            2. Filtered Tokens
+          </span>
+          <span class="text-[10px] font-medium text-[var(--accent)]">
+            Negation-safe
+          </span>
+        </div>
+        <div id="prepTokens" class="flex flex-wrap gap-1.5">
+          <span class="text-xs text-[var(--text-muted)]">No tokens analyzed yet.</span>
+        </div>
+      </div>
+
+      <!-- 3. Linguistic Analysis Table -->
+      <div class="rounded-xl border border-[var(--border-hairline)] overflow-hidden">
+        <div class="px-4 py-3 border-b border-[var(--border-hairline)] bg-[var(--surface-subtle)] text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+          3. Linguistic Analysis
+        </div>
+        <div class="max-h-60 overflow-y-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="sticky top-0 bg-[var(--glass-bg-drawer)]">
+              <tr class="border-b border-[var(--border-hairline)] text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                <th class="py-2.5 px-4">Token</th>
+                <th class="py-2.5 px-4">POS</th>
+                <th class="py-2.5 px-4">Stem</th>
+                <th class="py-2.5 px-4">Lemma</th>
+              </tr>
+            </thead>
+            <tbody id="posTableBody" class="divide-y divide-[var(--border-hairline)] text-xs text-[var(--text-primary)]">
+              <tr><td colspan="4" class="py-4 px-4 text-[var(--text-muted)]">Run an analysis to inspect syntactic tags.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 4. Lemmatized String -->
+      <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-4">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">
+          4. Lemmatized String
+        </span>
+        <p id="prepLemmas" class="font-mono text-xs text-[var(--text-primary)] leading-relaxed break-words">
+          Awaiting review input...
+        </p>
+      </div>
+
+      <!-- 5. Vector Telemetry Grid -->
+      <div>
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2.5">
+          5. Vector Telemetry
+        </span>
+        <div class="grid grid-cols-3 gap-3">
+          <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-4">
+            <span class="block text-[11px] text-[var(--text-muted)] mb-1">BoW Non-Zero</span>
+            <span id="vecBowStat" class="font-mono tabular-nums text-sm font-semibold text-[var(--text-primary)]">0</span>
+          </div>
+          <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-4">
+            <span class="block text-[11px] text-[var(--text-muted)] mb-1">TF-IDF Non-Zero</span>
+            <span id="vecTfidfStat" class="font-mono tabular-nums text-sm font-semibold text-[var(--text-primary)]">0</span>
+          </div>
+          <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-4">
+            <span class="block text-[11px] text-[var(--text-muted)] mb-1">Word2Vec</span>
+            <span id="vecW2vStat" class="font-mono tabular-nums text-sm font-semibold text-[var(--text-primary)]">0 · 50d</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+  <script>
+    /* =========================================================================
+       FASTAPI BACKEND CONFIGURATION
+       Before deploying index.html to Netlify, replace DEFAULT_API_URL below
+       with your live Render Web Service URL (e.g. "https://oura-pulse-api.onrender.com").
+       ========================================================================= */
+    const DEFAULT_API_URL = "http://127.0.0.1:8000";
+
+    let apiBaseUrl = DEFAULT_API_URL;
+    let isApiLive = false;
+
+    try {
+      const savedUrl = localStorage.getItem("oura-pulse-api-url");
+      if (savedUrl && savedUrl.trim()) apiBaseUrl = savedUrl.trim().replace(/\/+$/, "");
+    } catch (e) {}
+
+    /* =========================================================================
+       THEME & BINARY MOOD STATE MANAGEMENT
+       ========================================================================= */
+    let isDarkTheme = true;
+    let currentMoodKey = "idle"; // "idle" | "positive" | "negative"
+
+    function applyTheme(dark, persist = true) {
+      isDarkTheme = dark;
+      const themeVal = dark ? "dark" : "light";
+      document.documentElement.classList.toggle("dark", dark);
+      document.documentElement.setAttribute("data-theme", themeVal);
+      document.body.setAttribute("data-theme", themeVal);
+      document.getElementById("sunIcon").classList.toggle("hidden", !dark);
+      document.getElementById("moonIcon").classList.toggle("hidden", dark);
+      if (persist) {
+        try {
+          localStorage.setItem("oura-pulse-theme", themeVal);
+        } catch (e) {}
+      }
+    }
+
+    function applyMood(moodKey, triggerPulse = false) {
+      currentMoodKey = moodKey;
+      document.documentElement.setAttribute("data-mood", moodKey);
+      document.body.setAttribute("data-mood", moodKey);
+      targetMood = moodKey;
+      if (triggerPulse) {
+        shockwaveAlpha = isDarkTheme ? 0.48 : 0.34;
+        shockwaveRadius = 36;
+      }
+    }
+
+    try {
+      const savedTheme = localStorage.getItem("oura-pulse-theme");
+      if (savedTheme === "light") isDarkTheme = false;
+    } catch (e) {}
+
+    /* =========================================================================
+       60FPS ABSTRACT MOOD-REACTIVE <CANVAS> ENGINE (IDLE / POSITIVE / NEGATIVE)
+       ========================================================================= */
+    const MOOD_PALETTES = {
+      idle: {
+        bgDark: [5, 5, 7],
+        bgLight: [247, 247, 248],
+        c1: [129, 140, 248],
+        c2: [148, 163, 184],
+        c3: [99, 102, 241],
+        c4: [100, 116, 139],
+        waveSpeed: 0.007,
+        waveAmp: 20,
+        waveFreq: 0.0024,
+        ringSpeed: 0.0022,
+        turbulence: 0.12,
+        pDirX: 0.14,
+        pDirY: -0.05,
+        pSpeed: 0.34
+      },
+      positive: {
+        bgDark: [4, 11, 9],
+        bgLight: [242, 251, 247],
+        c1: [16, 185, 129],
+        c2: [52, 211, 153],
+        c3: [45, 212, 191],
+        c4: [5, 150, 105],
+        waveSpeed: 0.015,
+        waveAmp: 34,
+        waveFreq: 0.0030,
+        ringSpeed: 0.0044,
+        turbulence: 0.18,
+        pDirX: 0.04,
+        pDirY: -0.48,
+        pSpeed: 0.76
+      },
+      negative: {
+        bgDark: [12, 5, 7],
+        bgLight: [253, 242, 244],
+        c1: [244, 63, 94],
+        c2: [251, 113, 133],
+        c3: [225, 29, 72],
+        c4: [159, 18, 57],
+        waveSpeed: 0.026,
+        waveAmp: 42,
+        waveFreq: 0.0054,
+        ringSpeed: 0.0072,
+        turbulence: 0.88,
+        pDirX: 0.24,
+        pDirY: 0.20,
+        pSpeed: 0.96
+      }
+    };
+
+    const canvas = document.getElementById("moodCanvas");
+    const ctx = canvas.getContext("2d");
+    let cw = window.innerWidth;
+    let ch = window.innerHeight;
+    let time = 0;
+
+    const pointer = { targetX: 0, targetY: 0, x: 0, y: 0 };
+    window.addEventListener("mousemove", (e) => {
+      pointer.targetX = (e.clientX / cw - 0.5) * 2;
+      pointer.targetY = (e.clientY / ch - 0.5) * 2;
+    });
+
+    const live = {
+      bg: [...MOOD_PALETTES.idle.bgDark],
+      c1: [...MOOD_PALETTES.idle.c1],
+      c2: [...MOOD_PALETTES.idle.c2],
+      c3: [...MOOD_PALETTES.idle.c3],
+      c4: [...MOOD_PALETTES.idle.c4],
+      waveSpeed: MOOD_PALETTES.idle.waveSpeed,
+      waveAmp: MOOD_PALETTES.idle.waveAmp,
+      waveFreq: MOOD_PALETTES.idle.waveFreq,
+      ringSpeed: MOOD_PALETTES.idle.ringSpeed,
+      turbulence: MOOD_PALETTES.idle.turbulence,
+      pDirX: MOOD_PALETTES.idle.pDirX,
+      pDirY: MOOD_PALETTES.idle.pDirY,
+      pSpeed: MOOD_PALETTES.idle.pSpeed
+    };
+
+    let targetMood = "idle";
+    let shockwaveAlpha = 0;
+    let shockwaveRadius = 0;
+
+    const auroraOrbs = [
+      { cx: 0.22, cy: 0.26, ax: 0.14, ay: 0.11, fx: 0.0038, fy: 0.0029, phase: 0.0, r: 0.46 },
+      { cx: 0.78, cy: 0.28, ax: 0.13, ay: 0.12, fx: 0.0031, fy: 0.0041, phase: 1.7, r: 0.42 },
+      { cx: 0.52, cy: 0.78, ax: 0.16, ay: 0.10, fx: 0.0027, fy: 0.0035, phase: 3.2, r: 0.48 },
+      { cx: 0.30, cy: 0.65, ax: 0.12, ay: 0.13, fx: 0.0042, fy: 0.0026, phase: 4.9, r: 0.38 }
+    ];
+
+    const PARTICLE_COUNT = 45;
+    const particles = [];
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      particles.push({
+        x: Math.random(),
+        y: Math.random(),
+        size: 0.75 + Math.random() * 1.65,
+        alpha: 0.16 + Math.random() * 0.46,
+        jitter: Math.random() * Math.PI * 2,
+        speedMul: 0.6 + Math.random() * 0.85
+      });
+    }
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cw = window.innerWidth;
+      ch = window.innerHeight;
+      canvas.width = Math.floor(cw * dpr);
+      canvas.height = Math.floor(ch * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function lerpColor(curr, target, t) {
+      curr[0] = lerp(curr[0], target[0], t);
+      curr[1] = lerp(curr[1], target[1], t);
+      curr[2] = lerp(curr[2], target[2], t);
+    }
+    function rgbaStr(c, a) {
+      return `rgba(${Math.round(c[0])}, ${Math.round(c[1])}, ${Math.round(c[2])}, ${a})`;
+    }
+
+    function drawCanvas() {
+      const tgt = MOOD_PALETTES[targetMood] || MOOD_PALETTES.idle;
+      const ease = 0.034;
+
+      lerpColor(live.bg, isDarkTheme ? tgt.bgDark : tgt.bgLight, ease);
+      lerpColor(live.c1, tgt.c1, ease);
+      lerpColor(live.c2, tgt.c2, ease);
+      lerpColor(live.c3, tgt.c3, ease);
+      lerpColor(live.c4, tgt.c4, ease);
+      live.waveSpeed = lerp(live.waveSpeed, tgt.waveSpeed, ease);
+      live.waveAmp = lerp(live.waveAmp, tgt.waveAmp, ease);
+      live.waveFreq = lerp(live.waveFreq, tgt.waveFreq, ease);
+      live.ringSpeed = lerp(live.ringSpeed, tgt.ringSpeed, ease);
+      live.turbulence = lerp(live.turbulence, tgt.turbulence, ease);
+      live.pDirX = lerp(live.pDirX, tgt.pDirX, ease);
+      live.pDirY = lerp(live.pDirY, tgt.pDirY, ease);
+      live.pSpeed = lerp(live.pSpeed, tgt.pSpeed, ease);
+
+      pointer.x = lerp(pointer.x, pointer.targetX, 0.045);
+      pointer.y = lerp(pointer.y, pointer.targetY, 0.045);
+      time += 1;
+
+      ctx.fillStyle = `rgb(${Math.round(live.bg[0])}, ${Math.round(live.bg[1])}, ${Math.round(live.bg[2])})`;
+      ctx.fillRect(0, 0, cw, ch);
+
+      const maxDim = Math.max(cw, ch);
+      const cx = cw * 0.5 + pointer.x * 16;
+      const cy = ch * 0.46 + pointer.y * 12;
+
+      // 1. 4 Lissajous Aurora Orbs
+      const orbColors = [live.c1, live.c2, live.c3, live.c4];
+      const orbAlphaCenter = isDarkTheme ? 0.17 : 0.13;
+      const orbAlphaMid = isDarkTheme ? 0.06 : 0.045;
+      const orbEdge = rgbaStr(live.bg, 0);
+
+      auroraOrbs.forEach((o, idx) => {
+        const ox = (o.cx + Math.sin(time * o.fx + o.phase) * o.ax) * cw + pointer.x * (12 + idx * 4);
+        const oy = (o.cy + Math.cos(time * o.fy + o.phase) * o.ay) * ch + pointer.y * (10 + idx * 3);
+        const rad = o.r * maxDim;
+
+        const grad = ctx.createRadialGradient(ox, oy, 0, ox, oy, rad);
+        grad.addColorStop(0, rgbaStr(orbColors[idx], orbAlphaCenter));
+        grad.addColorStop(0.5, rgbaStr(orbColors[idx], orbAlphaMid));
+        grad.addColorStop(1, orbEdge);
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(ox, oy, rad, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 2. Concentric Oura Orbital Geometry + Cardinal Tick Marks
+      const baseRingR = Math.min(cw, ch) * 0.23;
+      for (let i = 0; i < 3; i++) {
+        const breathe = Math.sin(time * 0.014 + i * 1.4) * (7 + live.turbulence * 9);
+        const r = baseRingR + i * 76 + breathe;
+        const rot = time * live.ringSpeed * (i % 2 === 0 ? 1 : -0.85) + i * 0.9;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rot);
+
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.strokeStyle = rgbaStr(i === 1 ? live.c2 : live.c1, isDarkTheme ? 0.075 : 0.13);
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * (0.42 + i * 0.12));
+        ctx.strokeStyle = rgbaStr(i === 0 ? live.c1 : live.c2, isDarkTheme ? 0.26 : 0.34);
+        ctx.lineWidth = 1.4;
+        ctx.lineCap = "round";
+        ctx.stroke();
+
+        if (i >= 1) {
+          const tickCount = i === 1 ? 4 : 8;
+          ctx.strokeStyle = rgbaStr(live.c2, isDarkTheme ? 0.22 : 0.28);
+          ctx.lineWidth = 1;
+          for (let t = 0; t < tickCount; t++) {
+            const ang = (t / tickCount) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(ang) * (r - 4), Math.sin(ang) * (r - 4));
+            ctx.lineTo(Math.cos(ang) * (r + 4), Math.sin(ang) * (r + 4));
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      // 3. 5 Biometric Silk Sine Waves
+      for (let w = 0; w < 5; w++) {
+        ctx.beginPath();
+        const yBase = ch * (0.36 + w * 0.065) + pointer.y * (w - 2) * 3;
+        const phase = time * live.waveSpeed * (1 + w * 0.22) + w * 1.35;
+        const amp = live.waveAmp * (1 - w * 0.11);
+
+        for (let x = 0; x <= cw; x += 14) {
+          const primary = Math.sin(x * live.waveFreq + phase) * amp;
+          const secondary = Math.sin(x * live.waveFreq * 1.65 - phase * 0.8) * (amp * 0.28);
+          const tension = Math.cos(x * live.waveFreq * 2.4 - phase * 1.5) * (amp * 0.36 * live.turbulence);
+          const y = yBase + primary + secondary + tension;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+
+        const waveCol = w % 2 === 0 ? live.c1 : live.c2;
+        const waveAlpha = isDarkTheme ? (0.15 - w * 0.022) : (0.19 - w * 0.026);
+        ctx.strokeStyle = rgbaStr(waveCol, Math.max(0.03, waveAlpha));
+        ctx.lineWidth = w === 0 ? 1.35 : 1.0;
+        ctx.stroke();
+      }
+
+      // 4. Mood-Transition Shockwave Ring
+      if (shockwaveAlpha > 0.005) {
+        shockwaveRadius += 8.2;
+        shockwaveAlpha *= 0.935;
+        ctx.beginPath();
+        ctx.arc(cx, cy, shockwaveRadius, 0, Math.PI * 2);
+        ctx.strokeStyle = rgbaStr(live.c1, shockwaveAlpha);
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+
+      // 5. 45 Atmospheric Micro-Particles
+      particles.forEach(p => {
+        const turbX = Math.sin(time * 0.04 + p.jitter) * live.turbulence * 0.48;
+        const turbY = Math.cos(time * 0.036 + p.jitter) * live.turbulence * 0.48;
+
+        p.x += ((live.pDirX + turbX) * live.pSpeed * p.speedMul) / cw;
+        p.y += ((live.pDirY + turbY) * live.pSpeed * p.speedMul) / ch;
+
+        if (p.x < -0.02) p.x = 1.02;
+        if (p.x > 1.02) p.x = -0.02;
+        if (p.y < -0.02) p.y = 1.02;
+        if (p.y > 1.02) p.y = -0.02;
+
+        const px = p.x * cw + pointer.x * 8;
+        const py = p.y * ch + pointer.y * 8;
+        const twinkle = 0.62 + 0.38 * Math.sin(time * 0.03 + p.jitter);
+        const pAlphaMul = isDarkTheme ? 1.0 : 0.78;
+
+        ctx.beginPath();
+        ctx.arc(px, py, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = rgbaStr(live.c1, p.alpha * twinkle * pAlphaMul);
+        ctx.fill();
+      });
+
+      requestAnimationFrame(drawCanvas);
+    }
+
+    /* =========================================================================
+       FASTAPI CONNECTION STATUS & HEALTH CHECK
+       ========================================================================= */
+    function setConnectionStatus(liveState, metrics = null) {
+      isApiLive = liveState;
+      const dockDot = document.getElementById("apiStatusDot");
+      const drawerDot = document.getElementById("drawerStatusDot");
+      const drawerText = document.getElementById("drawerStatusText");
+
+      if (liveState) {
+        dockDot.className = "w-2 h-2 rounded-full bg-emerald-400 transition-all duration-500";
+        dockDot.style.boxShadow = "0 0 8px rgba(52, 211, 153, 0.75)";
+        dockDot.title = "Connected · FastAPI Backend";
+        drawerDot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400";
+        drawerText.textContent = "Live · FastAPI";
+      } else {
+        dockDot.className = "w-2 h-2 rounded-full bg-amber-400/80 transition-all duration-500";
+        dockDot.style.boxShadow = "none";
+        dockDot.title = "Preview Fallback · API Offline";
+        drawerDot.className = "w-1.5 h-1.5 rounded-full bg-amber-400";
+        drawerText.textContent = "Preview Fallback · API Offline";
+      }
+
+      if (metrics) {
+        if (metrics.bow != null) document.getElementById("accBowText").textContent = `${Number(metrics.bow).toFixed(2)}% acc`;
+        if (metrics.tfidf != null) document.getElementById("accTfidfText").textContent = `${Number(metrics.tfidf).toFixed(2)}% acc`;
+        if (metrics.w2v != null) document.getElementById("accW2vText").textContent = `${Number(metrics.w2v).toFixed(2)}% acc`;
+      }
+    }
+
+    async function pingHealth(urlToTest = apiBaseUrl) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3500);
+      try {
+        const res = await fetch(`${urlToTest}/health`, { method: "GET", signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error("Health check failed");
+        const data = await res.json();
+        setConnectionStatus(true, data.metrics || null);
+        return true;
+      } catch (err) {
+        clearTimeout(timer);
+        setConnectionStatus(false);
+        return false;
+      }
+    }
+
+    /* =========================================================================
+       CLIENT-SIDE BINARY FALLBACK SIMULATION (EXACT FASTAPI SCHEMA)
+       ========================================================================= */
+    const STOPWORDS = new Set([
+      "i","me","my","myself","we","our","ours","ourselves","you","your","yours","yourself",
+      "he","him","his","himself","she","her","hers","herself","it","its","itself","they",
+      "them","their","theirs","themselves","what","which","who","whom","this","that","these",
+      "those","am","is","are","was","were","be","been","being","have","has","had","having",
+      "do","does","did","doing","a","an","the","and","but","if","or","because","as","until",
+      "while","of","at","by","for","with","about","against","between","into","through",
+      "during","before","after","above","below","to","from","up","down","in","out","on",
+      "off","over","under","again","further","then","once","here","there","when","where",
+      "why","how","all","any","both","each","few","more","most","other","some","such",
+      "only","own","same","so","than","too","very","s","t","can","will","just","don",
+      "should","now","d","ll","m","o","re","ve","y"
+    ]);
+
+    const POS_LEXICON = new Set([
+      "accurate","love","loved","great","amazing","super","sleek","best","helpful","fantastic",
+      "reliable","comfortable","insight","insights","recommend","awesome","good","smooth",
+      "fast","impressed","worth","improved","solid","excellent","happy","perfect","clean",
+      "lightweight","intuitive","beautiful","seamless","brilliant"
+    ]);
+
+    const NEG_LEXICON = new Set([
+      "stopped","never","worst","broken","terrible","useless","bad","poor","failed","failing",
+      "issue","issues","drain","draining","dead","slow","unresponsive","refund","cancel",
+      "disappointed","horrible","waste","inaccurate","scratch","scratched","defective","buggy",
+      "awful","annoying","frustrating","uncomfortable","overpriced","died","glitch","glitchy"
+    ]);
+
+    function fallbackStem(w) {
+      if (w.length <= 3) return w;
+      if (w.endsWith("ing") && w.length > 5) return w.slice(0, -3);
+      if (w.endsWith("ed") && w.length > 4) return w.slice(0, -2);
+      if (w.endsWith("s") && !w.endsWith("ss") && w.length > 3) return w.slice(0, -1);
+      return w;
+    }
+
+    function fallbackLemma(w) {
+      const map = { stopped: "stop", holding: "hold", replied: "reply", insights: "insight", better: "good", worse: "bad", worst: "bad" };
+      if (map[w]) return map[w];
+      if (w.endsWith("ies") && w.length > 4) return w.slice(0, -3) + "y";
+      if (w.endsWith("s") && !w.endsWith("ss") && w.length > 3) return w.slice(0, -1);
+      return w;
+    }
+
+    function fallbackPos(w) {
+      if (["not","no","never","very","really"].includes(w) || w.endsWith("ly")) return "RB";
+      if (w.endsWith("ing")) return "VBG";
+      if (w.endsWith("ed")) return "VBD";
+      if (POS_LEXICON.has(w) || NEG_LEXICON.has(w)) return "JJ";
+      if (w.endsWith("s") && !w.endsWith("ss") && w.length > 3) return "NNS";
+      return "NN";
+    }
+
+    function runOfflineFallback(rawText) {
+      const cleaned = rawText.toLowerCase().replace(/[^a-z\s']/g, " ").replace(/\s+/g, " ").trim();
+      const rawTokens = cleaned ? cleaned.split(" ") : [];
+      const tokens = rawTokens.filter(t => !STOPWORDS.has(t) && t.length > 1);
+
+      const token_rows = tokens.map(t => ({
+        token: t,
+        pos: fallbackPos(t),
+        stem: fallbackStem(t),
+        lemma: fallbackLemma(t)
+      }));
+      const lemmatized = token_rows.map(r => r.lemma).join(" ");
+
+      let posScore = 0, negScore = 0;
+      tokens.forEach((tok, idx) => {
+        const prev = idx > 0 ? tokens[idx - 1] : "";
+        const negated = ["not","no","never","don't","doesn't","didn't","won't","can't"].includes(prev);
+        if (POS_LEXICON.has(tok)) {
+          if (negated) negScore += 1.8;
+          else posScore += 1.5;
+        } else if (NEG_LEXICON.has(tok) || ["not","no","never"].includes(tok)) {
+          negScore += 1.4;
+        }
+      });
+
+      const isNeg = negScore > posScore;
+      const strength = Math.abs(posScore - negScore);
+      const bowConf = Math.min(97.4, Number((82.5 + strength * 3.1).toFixed(1)));
+      const tfidfConf = Math.min(94.2, Number((78.8 + strength * 2.8).toFixed(1)));
+      const w2vConf = Math.min(76.5, Number((61.4 + strength * 2.1).toFixed(1)));
+
+      function buildModel(conf, acc) {
+        const other = Number((100 - conf).toFixed(1));
+        const label = isNeg ? "Negative" : "Positive";
+        return {
+          label,
+          confidence: conf,
+          probs: isNeg ? { Positive: other, Negative: conf } : { Positive: conf, Negative: other },
+          accuracy: acc
+        };
+      }
+
+      const uniqueCount = new Set(token_rows.map(r => r.lemma)).size;
+      return {
+        models: {
+          bow: buildModel(bowConf, 84.62),
+          tfidf: buildModel(tfidfConf, 80.77),
+          w2v: buildModel(w2vConf, 60.90)
+        },
+        pipeline: {
+          cleaned,
+          tokens,
+          lemmatized,
+          token_rows,
+          vector_stats: {
+            bow_nonzero: uniqueCount,
+            tfidf_nonzero: uniqueCount,
+            w2v_matched: tokens.length,
+            w2v_dim: 50
+          }
+        }
+      };
+    }
+
+    /* =========================================================================
+       UI RENDERING (VERDICT, MODEL ANALYTICS, PIPELINE INSPECTOR)
+       ========================================================================= */
+    const MODEL_NAMES = {
+      bow: "Bag of Words + NB",
+      tfidf: "TF-IDF + NB",
+      w2v: "Word2Vec + LR"
+    };
+
+    const MOOD_SCULPTURES = {
+      Positive: `
+        <svg width="68" height="68" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+          <circle cx="40" cy="40" r="30" stroke="#10B981" stroke-width="1.2" stroke-opacity="0.30" class="anim-halo" />
+          <circle cx="40" cy="40" r="22" stroke="#34D399" stroke-width="1.8" stroke-dasharray="34 22" stroke-linecap="round" class="anim-orbit" />
+          <circle cx="40" cy="40" r="14" stroke="#2DD4BF" stroke-width="1.5" stroke-dasharray="18 16" stroke-linecap="round" class="anim-orbit-rev" />
+          <circle cx="40" cy="40" r="5" fill="#10B981" />
+        </svg>
+      `,
+      Negative: `
+        <svg width="68" height="68" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+          <line x1="12" y1="40" x2="68" y2="40" stroke="#F43F5E" stroke-opacity="0.25" stroke-width="1" />
+          <rect x="18" y="28" width="4" height="24" rx="2" fill="#E11D48" class="anim-diag-bar" style="animation-delay:0s;" />
+          <rect x="28" y="18" width="4" height="44" rx="2" fill="#FB7185" class="anim-diag-bar" style="animation-delay:0.15s;" />
+          <rect x="38" y="14" width="4" height="52" rx="2" fill="#F43F5E" class="anim-diag-bar" style="animation-delay:0.3s;" />
+          <rect x="48" y="20" width="4" height="40" rx="2" fill="#FB7185" class="anim-diag-bar" style="animation-delay:0.45s;" />
+          <rect x="58" y="30" width="4" height="20" rx="2" fill="#E11D48" class="anim-diag-bar" style="animation-delay:0.6s;" />
+        </svg>
+      `
+    };
+
+    let activeModel = "bow";
+    let lastApiResponse = null;
+    let confAnimFrame = null;
+
+    function animateConfidence(targetPct) {
+      if (confAnimFrame) cancelAnimationFrame(confAnimFrame);
+      const el = document.getElementById("confidencePercent");
+      const startTime = performance.now();
+      const duration = 520;
+      function step(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = `${(targetPct * eased).toFixed(1)}%`;
+        if (progress < 1) confAnimFrame = requestAnimationFrame(step);
+      }
+      confAnimFrame = requestAnimationFrame(step);
+    }
+
+    function autoResizeTextarea() {
+      const ta = document.getElementById("reviewInput");
+      ta.style.height = "auto";
+      ta.style.height = Math.min(ta.scrollHeight, 240) + "px";
+    }
+
+    function updateCounts() {
+      const val = document.getElementById("reviewInput").value;
+      const chars = val.length;
+      const words = val.trim() ? val.trim().split(/\s+/).length : 0;
+      document.getElementById("wordCount").textContent = `${words} ${words === 1 ? "word" : "words"}`;
+      document.getElementById("charCount").textContent = `${chars} ${chars === 1 ? "char" : "chars"}`;
+      autoResizeTextarea();
+    }
+
+    function syncModelSelectionUI() {
+      document.querySelectorAll(".comp-card").forEach(card => {
+        const modelKey = card.getAttribute("data-card-model");
+        const isSelected = modelKey === activeModel;
+        card.style.borderColor = isSelected ? "var(--accent)" : "";
+
+        const pill = card.querySelector(`[data-active-pill="${modelKey}"]`);
+        if (pill) {
+          pill.classList.toggle("hidden", !isSelected);
+          pill.style.backgroundColor = "var(--accent-soft)";
+          pill.style.color = "var(--accent)";
+        }
+      });
+    }
+
+    function renderResponse(data, isFreshRun) {
+      const models = data.models;
+      const active = models[activeModel];
+      const sentiment = active.label === "Negative" ? "Negative" : "Positive";
+      const moodKey = sentiment.toLowerCase();
+      const descriptor = sentiment === "Positive" ? "Harmonic Resonance" : "Friction Detected";
+
+      applyMood(moodKey, isFreshRun);
+      document.getElementById("resetBtn").classList.remove("hidden");
+
+      const card = document.getElementById("verdictCard");
+      card.classList.remove("hidden", "animate-spring", "animate-neg-pulse");
+      void card.offsetWidth;
+      if (isFreshRun && sentiment === "Negative") card.classList.add("animate-neg-pulse");
+      else if (isFreshRun) card.classList.add("animate-spring");
+
+      document.getElementById("verdictModelBtn").textContent = MODEL_NAMES[activeModel];
+      document.getElementById("verdictMoodDescriptor").textContent = descriptor;
+      document.getElementById("verdictWord").textContent = sentiment;
+      animateConfidence(Number(active.confidence || 0));
+
+      const posPct = Number(active.probs?.Positive ?? 0);
+      const negPct = Number(active.probs?.Negative ?? 0);
+      document.getElementById("probPosText").textContent = `${posPct.toFixed(1)}%`;
+      document.getElementById("probNegText").textContent = `${negPct.toFixed(1)}%`;
+      document.getElementById("probPosSeg").style.width = `${posPct}%`;
+      document.getElementById("probNegSeg").style.width = `${negPct}%`;
+
+      const sculpture = document.getElementById("moodSculpture");
+      sculpture.style.backgroundColor = "var(--accent-soft)";
+      sculpture.style.borderColor = "var(--border-strong)";
+      sculpture.innerHTML = MOOD_SCULPTURES[sentiment];
+
+      // Update all 3 Model Analytics cards
+      const compTargets = [
+        { key: "bow", lbl: "compBowLabel", pct: "compBowPct", bar: "compBowBar", acc: "accBowText" },
+        { key: "tfidf", lbl: "compTfidfLabel", pct: "compTfidfPct", bar: "compTfidfBar", acc: "accTfidfText" },
+        { key: "w2v", lbl: "compW2vLabel", pct: "compW2vPct", bar: "compW2vBar", acc: "accW2vText" }
+      ];
+      compTargets.forEach(t => {
+        const m = models[t.key];
+        const lNode = document.getElementById(t.lbl);
+        lNode.textContent = m.label;
+        lNode.style.color = m.label === "Positive" ? "#10B981" : "#F43F5E";
+        document.getElementById(t.pct).textContent = `${Number(m.confidence).toFixed(1)}%`;
+        const barNode = document.getElementById(t.bar);
+        barNode.style.width = `${Number(m.confidence).toFixed(1)}%`;
+        barNode.style.backgroundColor = m.label === "Positive" ? "#10B981" : "#F43F5E";
+        if (m.accuracy != null) {
+          document.getElementById(t.acc).textContent = `${Number(m.accuracy).toFixed(2)}% acc`;
+        }
+      });
+
+      // Update Pipeline Inspector Drawer
+      const p = data.pipeline || {};
+      const tokens = p.tokens || [];
+      const rows = p.token_rows || [];
+      const stats = p.vector_stats || {};
+
+      document.getElementById("drawerTokenPill").textContent = `${tokens.length}`;
+      document.getElementById("prepCleaned").textContent = p.cleaned || "(empty)";
+      document.getElementById("prepLemmas").textContent = p.lemmatized || "(empty)";
+
+      const tokenWrap = document.getElementById("prepTokens");
+      tokenWrap.innerHTML = tokens.length === 0
+        ? `<span class="text-xs text-[var(--text-muted)]">No tokens extracted.</span>`
+        : tokens.map(t => {
+            const isNeg = ["not","no","nor","never","don't","doesn't","didn't","won't","can't","isn't"].includes(t);
+            const cls = isNeg
+              ? "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/25"
+              : "bg-[var(--surface-hover)] text-[var(--text-primary)] border-[var(--border-hairline)]";
+            return `<span class="px-2 py-0.5 rounded-md border font-mono text-[11px] ${cls}">${t}</span>`;
+          }).join("");
+
+      const posBody = document.getElementById("posTableBody");
+      posBody.innerHTML = rows.length === 0
+        ? `<tr><td colspan="4" class="py-4 px-4 text-[var(--text-muted)]">No tokens extracted.</td></tr>`
+        : rows.map(r => `
+            <tr>
+              <td class="py-2.5 px-4 font-medium">${r.token}</td>
+              <td class="py-2.5 px-4 font-mono text-[11px] text-[var(--accent)]">${r.pos}</td>
+              <td class="py-2.5 px-4 font-mono text-[11px] text-[var(--text-secondary)]">${r.stem}</td>
+              <td class="py-2.5 px-4 font-mono text-[11px]">${r.lemma}</td>
+            </tr>
+          `).join("");
+
+      document.getElementById("vecBowStat").textContent = `${stats.bow_nonzero ?? 0}`;
+      document.getElementById("vecTfidfStat").textContent = `${stats.tfidf_nonzero ?? 0}`;
+      document.getElementById("vecW2vStat").textContent = `${stats.w2v_matched ?? 0} · ${stats.w2v_dim ?? 50}d`;
+
+      syncModelSelectionUI();
+    }
+
+    function resetToIdle() {
+      lastApiResponse = null;
+      applyMood("idle", false);
+
+      document.getElementById("verdictCard").classList.add("hidden");
+      document.getElementById("resetBtn").classList.add("hidden");
+      document.getElementById("emptyNotice").classList.add("hidden");
+      const ta = document.getElementById("reviewInput");
+      ta.value = "";
+      ta.style.height = "auto";
+      updateCounts();
+
+      ["Bow", "Tfidf", "W2v"].forEach(k => {
+        const lNode = document.getElementById(`comp${k}Label`);
+        lNode.textContent = "Idle";
+        lNode.style.color = "";
+        document.getElementById(`comp${k}Pct`).textContent = "—";
+        document.getElementById(`comp${k}Bar`).style.width = "0%";
+      });
+
+      document.getElementById("drawerTokenPill").textContent = "0";
+      document.getElementById("prepCleaned").textContent = "Awaiting review input...";
+      document.getElementById("prepTokens").innerHTML = `<span class="text-xs text-[var(--text-muted)]">No tokens analyzed yet.</span>`;
+      document.getElementById("prepLemmas").textContent = "Awaiting review input...";
+      document.getElementById("posTableBody").innerHTML = `<tr><td colspan="4" class="py-4 px-4 text-[var(--text-muted)]">Run an analysis to inspect syntactic tags.</td></tr>`;
+      document.getElementById("vecBowStat").textContent = "0";
+      document.getElementById("vecTfidfStat").textContent = "0";
+      document.getElementById("vecW2vStat").textContent = "0 · 50d";
+
+      syncModelSelectionUI();
+    }
+
+    async function runAnalysis() {
+      const rawText = document.getElementById("reviewInput").value;
+      const emptyNotice = document.getElementById("emptyNotice");
+      const btn = document.getElementById("analyzeBtn");
+      const btnText = document.getElementById("analyzeBtnText");
+      const spinner = document.getElementById("analyzeSpinner");
+      const arrow = document.getElementById("analyzeArrow");
+
+      if (!rawText.trim()) {
+        emptyNotice.classList.remove("hidden");
+        return;
+      }
+
+      emptyNotice.classList.add("hidden");
+      btn.disabled = true;
+      spinner.classList.remove("hidden");
+      arrow.classList.add("hidden");
+      btnText.textContent = "Analyzing...";
+
+      // Show Render cold-start message if request takes > 2.5s
+      const coldStartTimer = setTimeout(() => {
+        btnText.textContent = "Waking model server...";
+      }, 2500);
+
+      try {
+        const res = await fetch(`${apiBaseUrl}/analyze`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: rawText })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        setConnectionStatus(true);
+        lastApiResponse = data;
+        renderResponse(data, true);
+      } catch (err) {
+        setConnectionStatus(false);
+        const fallbackData = runOfflineFallback(rawText);
+        lastApiResponse = fallbackData;
+        renderResponse(fallbackData, true);
+      } finally {
+        clearTimeout(coldStartTimer);
+        btn.disabled = false;
+        spinner.classList.add("hidden");
+        arrow.classList.remove("hidden");
+        btnText.textContent = "Analyze";
+      }
+    }
+
+    /* =========================================================================
+       EVENT LISTENERS & DRAWER CONTROLS
+       ========================================================================= */
+    document.querySelectorAll(".comp-card").forEach(card => {
+      card.addEventListener("click", () => {
+        activeModel = card.getAttribute("data-card-model");
+        if (lastApiResponse) renderResponse(lastApiResponse, false);
+        else syncModelSelectionUI();
+      });
+    });
+
+    const reviewInputEl = document.getElementById("reviewInput");
+    reviewInputEl.addEventListener("input", updateCounts);
+    reviewInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        runAnalysis();
+      }
+    });
+
+    document.getElementById("analyzeBtn").addEventListener("click", runAnalysis);
+    document.getElementById("resetBtn").addEventListener("click", resetToIdle);
+
+    // Backend Endpoint Save & Test
+    const apiUrlInput = document.getElementById("apiUrlInput");
+    const saveTestApiBtn = document.getElementById("saveTestApiBtn");
+    apiUrlInput.value = apiBaseUrl;
+
+    saveTestApiBtn.addEventListener("click", async () => {
+      const cleanedUrl = apiUrlInput.value.trim().replace(/\/+$/, "") || DEFAULT_API_URL;
+      apiBaseUrl = cleanedUrl;
+      apiUrlInput.value = apiBaseUrl;
+      try {
+        localStorage.setItem("oura-pulse-api-url", apiBaseUrl);
+      } catch (e) {}
+
+      saveTestApiBtn.textContent = "Testing...";
+      const ok = await pingHealth(apiBaseUrl);
+      saveTestApiBtn.textContent = ok ? "Connected" : "Offline";
+      setTimeout(() => {
+        saveTestApiBtn.textContent = "Save & Test";
+      }, 1600);
+    });
+
+    // Slide-Over Drawers
+    const inspectorDrawer = document.getElementById("inspectorDrawer");
+    const analyticsDrawer = document.getElementById("analyticsDrawer");
+    const backdrop = document.getElementById("drawerBackdrop");
+    const openAnalyticsBtn = document.getElementById("openAnalyticsBtn");
+    const openDrawerBtn = document.getElementById("openDrawerBtn");
+
+    let activeDrawer = null;
+
+    function updateDockActiveState() {
+      openAnalyticsBtn.style.borderColor = activeDrawer === "analytics" ? "var(--accent)" : "";
+      openDrawerBtn.style.borderColor = activeDrawer === "inspector" ? "var(--accent)" : "";
+    }
+
+    function openDrawer(which) {
+      if (activeDrawer === which) {
+        closeAllDrawers();
+        return;
+      }
+      if (which === "analytics") inspectorDrawer.classList.add("translate-x-full");
+      else analyticsDrawer.classList.add("translate-x-full");
+
+      activeDrawer = which;
+      backdrop.classList.remove("hidden");
+      requestAnimationFrame(() => {
+        backdrop.classList.remove("opacity-0");
+        if (which === "analytics") analyticsDrawer.classList.remove("translate-x-full");
+        else inspectorDrawer.classList.remove("translate-x-full");
+      });
+      updateDockActiveState();
+    }
+
+    function closeAllDrawers() {
+      activeDrawer = null;
+      backdrop.classList.add("opacity-0");
+      inspectorDrawer.classList.add("translate-x-full");
+      analyticsDrawer.classList.add("translate-x-full");
+      updateDockActiveState();
+      setTimeout(() => {
+        if (!activeDrawer) backdrop.classList.add("hidden");
+      }, 280);
+    }
+
+    openAnalyticsBtn.addEventListener("click", () => openDrawer("analytics"));
+    document.getElementById("verdictModelBtn").addEventListener("click", () => openDrawer("analytics"));
+    openDrawerBtn.addEventListener("click", () => openDrawer("inspector"));
+    document.getElementById("closeAnalyticsBtn").addEventListener("click", closeAllDrawers);
+    document.getElementById("closeDrawerBtn").addEventListener("click", closeAllDrawers);
+    backdrop.addEventListener("click", closeAllDrawers);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeAllDrawers();
+    });
+
+    document.getElementById("themeToggleBtn").addEventListener("click", () => {
+      applyTheme(!isDarkTheme, true);
+    });
+
+    window.addEventListener("resize", resizeCanvas);
+
+    window.onload = function () {
+      applyTheme(isDarkTheme, false);
+      applyMood("idle", false);
+      resizeCanvas();
+      syncModelSelectionUI();
+      updateCounts();
+      drawCanvas();
+      pingHealth(apiBaseUrl);
+    };
+  </script>
+</body>
+</html>
