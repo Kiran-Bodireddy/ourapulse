@@ -702,7 +702,7 @@
           type="url"
           spellcheck="false"
           class="flex-1 min-w-0 px-3 py-1.5 rounded-lg border border-[var(--border-hairline)] bg-transparent font-mono text-[11px] text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--border-strong)]"
-          placeholder="http://127.0.0.1:8000"
+          placeholder="https://ourapulse.onrender.com"
         />
         <button
           id="saveTestApiBtn"
@@ -745,7 +745,7 @@
       <!-- 1. Cleaned Text -->
       <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-4">
         <span class="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">
-          1. Cleaned Text
+1. Cleaned Text
         </span>
         <p id="prepCleaned" class="text-[13px] text-[var(--text-primary)] leading-relaxed break-words">
           Awaiting review input...
@@ -756,7 +756,7 @@
       <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-4">
         <div class="flex items-center justify-between mb-2.5">
           <span class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-            2. Filtered Tokens
+2. Filtered Tokens
           </span>
           <span class="text-[10px] font-medium text-[var(--accent)]">
             Negation-safe
@@ -770,7 +770,7 @@
       <!-- 3. Linguistic Analysis Table -->
       <div class="rounded-xl border border-[var(--border-hairline)] overflow-hidden">
         <div class="px-4 py-3 border-b border-[var(--border-hairline)] bg-[var(--surface-subtle)] text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-          3. Linguistic Analysis
+3. Linguistic Analysis
         </div>
         <div class="max-h-60 overflow-y-auto">
           <table class="w-full text-left border-collapse">
@@ -792,7 +792,7 @@
       <!-- 4. Lemmatized String -->
       <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-4">
         <span class="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">
-          4. Lemmatized String
+4. Lemmatized String
         </span>
         <p id="prepLemmas" class="font-mono text-xs text-[var(--text-primary)] leading-relaxed break-words">
           Awaiting review input...
@@ -802,7 +802,7 @@
       <!-- 5. Vector Telemetry Grid -->
       <div>
         <span class="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2.5">
-          5. Vector Telemetry
+5. Vector Telemetry
         </span>
         <div class="grid grid-cols-3 gap-3">
           <div class="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-subtle)] p-4">
@@ -826,10 +826,10 @@
   <script>
     /* =========================================================================
        FASTAPI BACKEND CONFIGURATION
-       Before deploying index.html to Netlify, replace DEFAULT_API_URL below
-       with your live Render Web Service URL (e.g. "https://oura-pulse-api.onrender.com").
+       When DEFAULT_API_URL is "", requests automatically use the same origin
+       serving this page (e.g. https://ourapulse.onrender.com).
        ========================================================================= */
-    const DEFAULT_API_URL = "http://127.0.0.1:8000";
+    const DEFAULT_API_URL = "";
 
     let apiBaseUrl = DEFAULT_API_URL;
     let isApiLive = false;
@@ -1030,7 +1030,6 @@
       const cx = cw * 0.5 + pointer.x * 16;
       const cy = ch * 0.46 + pointer.y * 12;
 
-      // 1. 4 Lissajous Aurora Orbs
       const orbColors = [live.c1, live.c2, live.c3, live.c4];
       const orbAlphaCenter = isDarkTheme ? 0.17 : 0.13;
       const orbAlphaMid = isDarkTheme ? 0.06 : 0.045;
@@ -1052,7 +1051,6 @@
         ctx.fill();
       });
 
-      // 2. Concentric Oura Orbital Geometry + Cardinal Tick Marks
       const baseRingR = Math.min(cw, ch) * 0.23;
       for (let i = 0; i < 3; i++) {
         const breathe = Math.sin(time * 0.014 + i * 1.4) * (7 + live.turbulence * 9);
@@ -1091,7 +1089,6 @@
         ctx.restore();
       }
 
-      // 3. 5 Biometric Silk Sine Waves
       for (let w = 0; w < 5; w++) {
         ctx.beginPath();
         const yBase = ch * (0.36 + w * 0.065) + pointer.y * (w - 2) * 3;
@@ -1114,7 +1111,6 @@
         ctx.stroke();
       }
 
-      // 4. Mood-Transition Shockwave Ring
       if (shockwaveAlpha > 0.005) {
         shockwaveRadius += 8.2;
         shockwaveAlpha *= 0.935;
@@ -1125,7 +1121,6 @@
         ctx.stroke();
       }
 
-      // 5. 45 Atmospheric Micro-Particles
       particles.forEach(p => {
         const turbX = Math.sin(time * 0.04 + p.jitter) * live.turbulence * 0.48;
         const turbY = Math.cos(time * 0.036 + p.jitter) * live.turbulence * 0.48;
@@ -1430,7 +1425,6 @@
       sculpture.style.borderColor = "var(--border-strong)";
       sculpture.innerHTML = MOOD_SCULPTURES[sentiment];
 
-      // Update all 3 Model Analytics cards
       const compTargets = [
         { key: "bow", lbl: "compBowLabel", pct: "compBowPct", bar: "compBowBar", acc: "accBowText" },
         { key: "tfidf", lbl: "compTfidfLabel", pct: "compTfidfPct", bar: "compTfidfBar", acc: "accTfidfText" },
@@ -1450,7 +1444,6 @@
         }
       });
 
-      // Update Pipeline Inspector Drawer
       const p = data.pipeline || {};
       const tokens = p.tokens || [];
       const rows = p.token_rows || [];
@@ -1541,7 +1534,6 @@
       arrow.classList.add("hidden");
       btnText.textContent = "Analyzing...";
 
-      // Show Render cold-start message if request takes > 2.5s
       const coldStartTimer = setTimeout(() => {
         btnText.textContent = "Waking model server...";
       }, 2500);
@@ -1594,15 +1586,14 @@
     document.getElementById("analyzeBtn").addEventListener("click", runAnalysis);
     document.getElementById("resetBtn").addEventListener("click", resetToIdle);
 
-    // Backend Endpoint Save & Test
     const apiUrlInput = document.getElementById("apiUrlInput");
     const saveTestApiBtn = document.getElementById("saveTestApiBtn");
-    apiUrlInput.value = apiBaseUrl;
+    apiUrlInput.value = apiBaseUrl || window.location.origin;
 
     saveTestApiBtn.addEventListener("click", async () => {
       const cleanedUrl = apiUrlInput.value.trim().replace(/\/+$/, "") || DEFAULT_API_URL;
       apiBaseUrl = cleanedUrl;
-      apiUrlInput.value = apiBaseUrl;
+      apiUrlInput.value = apiBaseUrl || window.location.origin;
       try {
         localStorage.setItem("oura-pulse-api-url", apiBaseUrl);
       } catch (e) {}
@@ -1615,7 +1606,6 @@
       }, 1600);
     });
 
-    // Slide-Over Drawers
     const inspectorDrawer = document.getElementById("inspectorDrawer");
     const analyticsDrawer = document.getElementById("analyticsDrawer");
     const backdrop = document.getElementById("drawerBackdrop");
