@@ -5,6 +5,7 @@ import nltk
 import numpy as np
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from gensim.models import Word2Vec
 from nltk.corpus import stopwords
 from nltk.stem import PorterStemmer, WordNetLemmatizer
@@ -31,6 +32,12 @@ app.add_middleware(
 )
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
+@app.get("/")
+def serve_frontend():
+    return FileResponse(os.path.join(BASE_DIR, "index.html"))
+
 
 bow_vec = joblib.load(os.path.join(BASE_DIR, "bow_vectorizer.joblib"))
 bow_model = joblib.load(os.path.join(BASE_DIR, "bow_model.joblib"))
